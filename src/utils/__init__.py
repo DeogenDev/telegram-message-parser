@@ -1,5 +1,5 @@
 """Утилиты приложения."""
 
-from .similarity import python_similarity
+from .similarity import Similarity
 
-__all__ = ("python_similarity",)
+__all__ = ("Similarity",)

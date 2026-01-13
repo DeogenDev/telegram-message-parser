@@ -1,43 +1,44 @@
 """Конфигурация приложения."""
 
-from pydantic_settings import BaseSettings
-from pydantic import BaseModel
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class UserSettings(BaseModel):
+class BaseConfig(BaseSettings):
+    """Base config class"""
+
+    model_config = SettingsConfigDict(extra="ignore", frozen=True)
+
+
+class UserSettings(BaseConfig):
     """Класс конфигурации пользователя."""
 
     api_id: int
     api_hash: str
     forward_bot_name: str
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        env_prefix = "user_"
+    id: int
 
 
-class BotSettings(BaseModel):
+class BotSettings(BaseConfig):
     """Класс конфигурации бота."""
 
-    bot_token: str
+    token: str
     forward_channel_id: str
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        env_prefix = "bot_"
+    admin_id: int
 
 
-class Config(BaseSettings):
+class Config(BaseConfig):
     """Класс конфигурации приложения."""
 
-    user: UserSettings = UserSettings()  # type: ignore
-    bot: BotSettings = BotSettings()  # type: ignore
+    tg_user: UserSettings
+    bot: BotSettings
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    model_config = SettingsConfigDict(
+        env_nested_delimiter="__",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+    )
 
 
 conf = Config()
