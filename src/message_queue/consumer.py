@@ -54,7 +54,7 @@ class Consumer:
                 logger.warning("Scope timeout")
                 return
 
-            if scope is None:
+            if not scope:
                 logger.warning("Scope result is None")
                 return
 
