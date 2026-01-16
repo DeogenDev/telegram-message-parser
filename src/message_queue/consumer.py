@@ -32,7 +32,6 @@ class Consumer:
 
     async def _process_message(self, msg: MessageEnqueue) -> None:
         """Обрабатывает сообщение из очереди."""
-
         if msg.text is None:
             logger.warning("Message text is None")
             return
