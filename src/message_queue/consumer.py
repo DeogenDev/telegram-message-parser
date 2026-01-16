@@ -74,6 +74,8 @@ class Consumer:
             while not shutdown_event.is_set():
                 msg = None
 
+                logger.debug("Waiting message from queue")
+
                 try:
                     msg = await asyncio.wait_for(
                         self.message_queue.get(),
