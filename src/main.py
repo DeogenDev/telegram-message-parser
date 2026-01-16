@@ -1,12 +1,20 @@
 """Файл запуска проекта."""
 
 import asyncio
+import logging
 
+from src.bot import WorkBot
+from src.message_queue import Consumer, MessageQueue
 from src.parser import Client
 from src.shared import conf
 from src.utils import Similarity
-from src.message_queue import Consumer, MessageQueue
-from src.bot import WorkBot
+
+logging.getLogger("telethon").setLevel(logging.WARNING)
+logging.basicConfig(
+    level="DEBUG",
+    format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
 
 message_queue = MessageQueue()
 shutdown_event = asyncio.Event()
@@ -14,7 +22,7 @@ shutdown_event = asyncio.Event()
 python_similarity = Similarity(
     storage_name="python",
     model_name="paraphrase-multilingual-MiniLM-L12-v2",
-    dtype="FP32",
+    dtype="fp32",
 )
 
 work_bot = WorkBot(
@@ -40,7 +48,8 @@ python_consumer = Consumer(
 )
 
 
-async def main():
+async def main() -> None:
+    """Функция запуска проекта."""
     client_task = asyncio.create_task(python_client.run())
     consumer_task = asyncio.create_task(python_consumer.run_consumer(shutdown_event))
 
