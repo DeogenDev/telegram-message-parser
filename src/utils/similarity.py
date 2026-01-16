@@ -1,7 +1,7 @@
 """Модуль сравнивания"""
 
 from pysentence_similarity import Model, Storage
-from pysentence_similarity.utils import compute_score
+from pysentence_similarity.utils import search_similar
 
 import h5py
 import os
@@ -19,7 +19,6 @@ class H5Storage:
 
         storage = cls()
         with h5py.File(filename, "r") as f:
-            # Читаем существующие datasets в словарь
             for key in f.keys():
                 storage.data[key] = f[key][()]
         return storage
@@ -51,22 +50,33 @@ class Similarity:
         """
         embeddings = self.model.encode(text)
         self.storage.add(text, embeddings)
-        self.storage.save(self.storage_name)
+        self.storage.save(self.storage_path)
+        print("Text added to storage")
 
     def get_scope(self, text: str) -> list[float]:
-        """
-        Вычисляет близость текста к содержимому хранилища.
+        """Вычисляет близость текста к содержимому хранилища."""
+        query_embedding = self.model.encode(text)
+        similar = search_similar(
+            storage=self.storage,
+            query_embedding=query_embedding,
+            sort_order="asc",
+            top_k=100,
+        )
+        scores = [item[1] for item in similar]
+        return sorted(scores, reverse=True)
 
-        :param text: текст для вычисления близости
-        :return: список пар с текстом и его близостью
-        """
-        source_embedding = self.model.encode(text)
-        return compute_score(self.storage, source_embedding)
-
-    def _ensure_storage(self) -> H5Storage:
+    def _ensure_storage(self) -> Storage:
         try:
-            return H5Storage.load(filename=self.storage_path)
+            return Storage.load(filename=self.storage_path)
         except (OSError, FileNotFoundError):
-            storage = H5Storage()
-            storage.save(filename=self.storage_path)
-            return storage
+            return self._create_storage()
+
+    def _create_storage(self):
+        sentences = [
+            "Required text",
+        ]
+        embeddings = self.model.encode(sentences)
+        storage = Storage()
+        storage.add(sentences, embeddings)
+        storage.save(filename=self.storage_path)
+        return storage

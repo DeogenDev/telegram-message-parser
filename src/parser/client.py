@@ -2,7 +2,11 @@
 
 import asyncio
 from telethon import TelegramClient, events
-from telethon.tl.types import Message, PeerChannel
+from telethon.tl.types import (
+    Message,
+    PeerChannel,
+    KeyboardButtonUrl,
+)
 
 from src.message_queue import MessageQueue
 from src.models import MessageEnqueue
@@ -28,7 +32,7 @@ class Client:
 
         if not event.is_group:
             return
-
+        event.message
         msg = await self._build_message(event.message)
         self.message_queue.put_nowait(msg)
 
@@ -46,15 +50,35 @@ class Client:
     def add_handlers(self):
         self._client.add_event_handler(self.on_message_group, events.NewMessage)
 
-    @staticmethod
-    async def _build_message(message: Message):
+    async def _build_message(self, message: Message) -> MessageEnqueue:
         sender = await message.get_sender()
+        message.reply_markup
+        urls = self.get_all_urls(message.reply_markup)
+        text = message.message
+        if urls:
+            text += "\n\n Связанные ссылки:\n===============\n"
+            text += "\n".join(urls)
         return MessageEnqueue(
             id=message.id,
-            text=message.message,
-            sender=sender.username,
+            text=text,
+            sender=sender.username if sender.username else None,
             chat=message.peer_id,
         )
+
+    def get_all_urls(self, reply_markup):
+        urls = []
+        if not reply_markup or not reply_markup.rows:
+            return urls
+
+        for row in reply_markup.rows:
+            print("Row buttons", row)
+            for button in row.buttons:
+                print("Button", button)
+                if isinstance(button, KeyboardButtonUrl):
+                    print("Button url", button.url)
+                    urls.append(button.url)
+
+        return urls
 
     async def run(self):
         print("Client started")

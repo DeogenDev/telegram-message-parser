@@ -11,11 +11,17 @@ from src.bot import WorkBot
 message_queue = MessageQueue()
 shutdown_event = asyncio.Event()
 
+python_similarity = Similarity(
+    storage_name="python",
+    model_name="paraphrase-multilingual-MiniLM-L12-v2",
+    dtype="FP32",
+)
 
 work_bot = WorkBot(
     token=conf.bot.token,
     forward_channel_id=conf.bot.forward_channel_id,
     admin_id=conf.bot.admin_id,
+    similarity_client=python_similarity,
 )
 
 python_client = Client(
@@ -26,15 +32,10 @@ python_client = Client(
     shutdown_event=shutdown_event,
 )
 
-python_similarity = Similarity(
-    storage_name="python",
-    model_name="paraphrase-albert-small-v2",
-    dtype="int8",
-)
 
 python_consumer = Consumer(
     work_bot=work_bot,
-    similarity=python_similarity,
+    similarity_client=python_similarity,
     message_queue=message_queue,
 )
 
